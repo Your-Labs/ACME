@@ -55,6 +55,12 @@ domains2args() {
     # Trim and return the result
     echo "$args" | xargs
 }
+
+# Supports splitting domains by comma or space, and adding wildcard domains
+domains_num() {
+    input="$*"
+    echo "$input" | tr ', ' '\n' | sed '/^$/d' | wc -l
+}
 # ---------------------------------------------------------------
 # Mark the file as loaded
 export _MYACME_LIBS_DOMAINS_LOADED=1
