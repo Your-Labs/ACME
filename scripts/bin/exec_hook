@@ -118,7 +118,12 @@ renew)
     RUN_SH_DIR=${RUN_SH_DIR:-$ACME_ISSUE_RENEW_HOOK_DIR}
     PRE_DEFINE_SH_DIR=${PRE_DEFINE_SH_DIR:-$MYACME_PRE_DEFINED_RENEW_DIR}
     DISABLE_PRE_DEFINED=${DISABLE_PRE_DEFINED:-$ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED}
+    # After renew, we need to install the cert when the domians are more than 1
     INSTALL_CERT=0
+    DOMAINS_NUM=$(domains_num "$ACME_ISSUE_DOMAINS")
+    if [ "$DOMAINS_NUM" -gt 1 ]; then
+        INSTALL_CERT=1
+    fi
     ;;
 *)
     mylog "error" "Unknown mode: $MODE"
@@ -161,7 +166,11 @@ fi
 # Install the cert after issue
 if [ "$INSTALL_CERT" = "1" ] || [ "$INSTALL_CERT" = "true" ]; then
     cmd="$MYACME_BIN_INSTALL_CERT --config-file $CONFIG_FILE"
-    message="Install the cert after issue"
+    _str="issue"
+    if [ "$MODE" = "renew" ]; then
+        _str="renew"
+    fi
+    message="Install the cert after $_str"
     execute_command "$cmd" $message $DRY_RUN
 
 fi
