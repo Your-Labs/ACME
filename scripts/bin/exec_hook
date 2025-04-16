@@ -119,9 +119,10 @@ renew)
     PRE_DEFINE_SH_DIR=${PRE_DEFINE_SH_DIR:-$MYACME_PRE_DEFINED_RENEW_DIR}
     DISABLE_PRE_DEFINED=${DISABLE_PRE_DEFINED:-$ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED}
     # After renew, we need to install the cert when the domians are more than 1
+    # If the 'ACME_INSTALL_UNIT_NAME' is 'true', also install again
     INSTALL_CERT=0
     DOMAINS_NUM=$(domains_num "$ACME_ISSUE_DOMAINS")
-    if [ "$DOMAINS_NUM" -gt 1 ]; then
+    if [ "$DOMAINS_NUM" -gt 1 ] || [ "$ACME_INSTALL_UNIT_NAME" = "1" ] || [ "$ACME_INSTALL_UNIT_NAME" = "true" ]; then
         INSTALL_CERT=1
     fi
     ;;
