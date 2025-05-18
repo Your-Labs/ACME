@@ -1,7 +1,11 @@
-image: docker:latest
+image:
+  name: docker:latest
+  pull_policy: if-not-present
 
 services:
-  - docker:dind
+  - name: docker:dind
+    pull_policy: if-not-present
+
 
 variables:
   DOCKER_DRIVER: overlay2
