@@ -94,6 +94,12 @@ if [ ! -z "$CERT_PATH" ] && [ -f "$CERT_PATH" ]; then
     ISSUE_SUCCESS=true
 fi
 
+# We need to install the cert when the domians are more than 1
+# If the 'ACME_INSTALL_UNIT_NAME' is 'true', also install again
+needs_force_install_cert() {
+    [ "$(domains_num "$ACME_ISSUE_DOMAINS")" -gt 1 ] || is_true_code "$ACME_INSTALL_UNIT_NAME" || is_true_code "$INSTALL_CERT_UNIT_NAME"
+}
+
 case $MODE in
 pre)
     MESSAGE="Executing scripts before issue"
@@ -101,28 +107,24 @@ pre)
     PRE_DEFINE_SH_DIR=${PRE_DEFINE_SH_DIR:-$MYACME_PRE_DEFINED_PRE_DIR}
     DISABLE_PRE_DEFINED=${DISABLE_PRE_DEFINED:-$ACME_ISSUE_PRE_HOOK_DIABLE_PRE_DEFINED}
     INSTALL_CERT=0
-
     ;;
 post)
     MESSAGE="Executing scripts after issue"
     RUN_SH_DIR=${RUN_SH_DIR:-$ACME_ISSUE_POST_HOOK_DIR}
     PRE_DEFINE_SH_DIR=${PRE_DEFINE_SH_DIR:-$MYACME_PRE_DEFINED_POST_DIR}
     DISABLE_PRE_DEFINED=${DISABLE_PRE_DEFINED:-$ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED}
-    if [ ! -z "$INSTALL_CERT_DIR" ]; then
+    if needs_force_install_cert; then
+        INSTALL_CERT=1
+    elif [ ! -z "$INSTALL_CERT_DIR" ]; then
         INSTALL_CERT=0
     fi
-    INSTALL_CERT=${INSTALL_CERT:-$ACME_INSTALL_CERT}
     ;;
 renew)
     MESSAGE="Executing scripts after renew"
     RUN_SH_DIR=${RUN_SH_DIR:-$ACME_ISSUE_RENEW_HOOK_DIR}
     PRE_DEFINE_SH_DIR=${PRE_DEFINE_SH_DIR:-$MYACME_PRE_DEFINED_RENEW_DIR}
     DISABLE_PRE_DEFINED=${DISABLE_PRE_DEFINED:-$ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED}
-    # After renew, we need to install the cert when the domians are more than 1
-    # If the 'ACME_INSTALL_UNIT_NAME' is 'true', also install again
-    INSTALL_CERT=0
-    DOMAINS_NUM=$(domains_num "$ACME_ISSUE_DOMAINS")
-    if [ "$DOMAINS_NUM" -gt 1 ] || [ "$ACME_INSTALL_UNIT_NAME" = "1" ] || [ "$ACME_INSTALL_UNIT_NAME" = "true" ]; then
+    if needs_force_install_cert; then
         INSTALL_CERT=1
     fi
     ;;
@@ -147,7 +149,7 @@ mylog "info" "Issue Success: $ISSUE_SUCCESS"
 mylog "info" "Add executable permission: $ADD_X_PERSSION"
 mylog "info" "Disable pre-defined scripts: $DISABLE_PRE_DEFINED"
 mylog "info" "Pre-Defined Directory: $PRE_DEFINE_SH_DIR"
-mylog "info" "SH Directory: $RUN_SH_DIR"
+mylog "info" "SH(shell) Directory: $RUN_SH_DIR"
 mylog "info" "Config file: $CONFIG_FILE"
 mylog "info" "Install Cert: $INSTALL_CERT"
 mylog "info" "Install Cert Dir: $INSTALL_CERT_DIR"
@@ -165,19 +167,18 @@ if [ "$ISSUE_SUCCESS" = "false" ] && [ "$MODE" != "pre" ] && [ "$DRY_RUN" != "1"
 fi
 
 # Install the cert after issue
-if [ "$INSTALL_CERT" = "1" ] || [ "$INSTALL_CERT" = "true" ]; then
+if is_true_code "$INSTALL_CERT"; then
     cmd="$MYACME_BIN_INSTALL_CERT --config-file $CONFIG_FILE"
     _str="issue"
-    if [ "$MODE" = "renew" ]; then
-        _str="renew"
+    if [ "$MODE" = "renew" ] || [ "$MODE" = "post" ]; then
+        _str="$MODE"
     fi
     message="Install the cert after $_str"
     execute_command "$cmd" $message $DRY_RUN
-
 fi
 mylog "split" "----------------------------------"
 # execute the script in the given directory
-if [ "$DISABLE_PRE_DEFINED" = "0" ] || [ "$DISABLE_PRE_DEFINED" = "false" ]; then
+if ! is_true_code "$DISABLE_PRE_DEFINED"; then
     mylog "info" "[pre-defined] - "$MESSAGE
     mkdir -p "$PRE_DEFINE_SH_DIR"
     mylog "split" "----------------------------------"

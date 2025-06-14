@@ -58,11 +58,11 @@ for config in ${ALL_CONFIGS[@]}; do
     mylog "info" "Sourcing $ACME_ISSUE_CONFIG"
     export ACME_ISSUE_ENABLE=false
     source "$ACME_ISSUE_CONFIG"
-    if [ "$DRY_RUN" == "1" ]; then
+    if is_true_code "$DRY_RUN"; then
         # if DRY_RUN is enabled, set ACME_DRY_RUN to true
         export ACME_DRY_RUN="true"
     fi
-    if [ "$ACME_ISSUE_ENABLE" != "true" ]; then
+    if ! is_true_code $"$ACME_ISSUE_ENABLE"; then
         mylog "info" "Skipping $ACME_ISSUE_CONFIG"
         continue
     fi
