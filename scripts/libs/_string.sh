@@ -103,6 +103,16 @@ bool2num() {
     esac
 }
 
+# Convert a boolean-like string to shell exit code logic
+# Returns 0 (success) for true-like values, 1 otherwise
+is_true_code() {
+    local bool="${1:-false}"
+    case "${bool,,}" in
+        true | yes | on | 1) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
 # check a string or vaule is true, if yes, return 'true', otherwise return 'false'
 is_true() {
     local value="${1:-'false'}"

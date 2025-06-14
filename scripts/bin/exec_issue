@@ -32,7 +32,7 @@ ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED="${ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEF
 # ==============================================================================
 
 # If the ACME_ISSUE_ENABLE is not true, exit
-if [ "$ACME_ISSUE_ENABLE" != "true" ]; then
+if ! is_true_code "$ACME_ISSUE_ENABLE"; then
     mylog "info" "ACME_ISSUE_ENABLE is not true, exit"
     exit 0
 fi
@@ -79,13 +79,13 @@ fi
 ISSUE_ARGS=""
 ISSUE_DEBUG_ARGS=""
 # check if we need to debug
-if [ "$ACME_DEBUG" = "true" ]; then
+if is_true_code "$ACME_DEBUG"; then
     ISSUE_DEBUG_ARGS="--debug"
     ISSUE_ARGS=$ISSUE_ARGS" --debug"
 fi
 
 # check if we need to force issue the domain
-if [ "$ACME_ISSUE_FORCE" = "true" ]; then
+if is_true_code "$ACME_ISSUE_FORCE"; then
     ISSUE_ARGS=$ISSUE_ARGS" --force"
 fi
 
@@ -152,7 +152,7 @@ cmd=(
 )
 
 message="Issue the domain=($ISSUE_DOMAIN_ARG) with args=($ISSUE_ARGS)"
-if [ "$ACME_DRY_RUN" = "1" ] || [ "$ACME_DRY_RUN" = "true" ]; then
+if is_true_code "$ACME_DRY_RUN"; then
     mylog "info" "[Dry Run] $message: ${cmd[*]}"
 else
     mylog "info" "acme.sh --issue $ISSUE_DOMAIN_ARG $ISSUE_ARGS"

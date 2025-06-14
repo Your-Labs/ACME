@@ -150,7 +150,7 @@ if [[ "$_cert_install_dir_path_pre" != */ ]]; then
 fi
 
 # handle the unit name
-if [ "$CERTS_UNIT_NAME" = 'true' ]; then
+if is_true_code "$CERTS_UNIT_NAME"; then
     message="Installing certificate for $ACME_ISSUE_DOMAINS to $CERTS_INSTALL_DIR"
     _exec_install_cert "$ACME_ISSUE_DOMAINS" "$ACME_ISSUE_WILDCARD" "$CERTS_INSTALL_DIR" "key.pem" "fullchain.pem" "ca.pem" "cert.pem" "$message" $DRY_RUN
     _CERTS_FILE_NAMES=$(trim "$_CERTS_FILE_NAMES")",$_cert_install_dir_path_pre"key.pem",$_cert_install_dir_path_pre"fullchain.pem",$_cert_install_dir_path_pre"ca.pem",$_cert_install_dir_path_pre"cert.pem
@@ -198,7 +198,7 @@ else
 fi
 mylog "split" "----------------------------------------------------"
 
-if [ "$RUN_POST_HOOK" = '1' ]; then
+if is_true_code "$RUN_POST_HOOK"; then
     caller_info=$(caller 0)
     if [[ "$caller_info" == *"$MYACME_BIN_EXEC_HOOK"* ]]; then
         mylog "warn" "It recursively calls the post hook. Ignoring the post hook and skipping..."
