@@ -16,19 +16,16 @@ stages:
 
 before_script:
   - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u "$CI_REGISTRY_USER" --password-stdin
-  - apk add --no-cache bash
 
 # build for tag
 build_tag:
   stage: build
   script:
     - echo "🔖 Parsing version tag - $CI_COMMIT_TAG"
-    - test "$CI_COMMIT_TAG" != ""
-    - '[[ "$CI_COMMIT_TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]'
-    - MAJOR="v${BASH_REMATCH[1]}"
-    - MINOR="${MAJOR}.${BASH_REMATCH[2]}"
-    - PATCH="$CI_COMMIT_TAG"
-    - echo "📦 Tags to build - $MAJOR $MINOR $PATCH"
+    - MAJOR=$(echo "$CI_COMMIT_TAG" | cut -d. -f1) # v1
+    - MINOR=$(echo "$CI_COMMIT_TAG" | cut -d. -f1-2) # v1.2
+    - PATCH=$CI_COMMIT_TAG # v1.2.3
+    - echo "📦 Tags to build- $MAJOR $MINOR $PATCH"
     - docker build -t $DOCKER_IMAGE_NAME:latest -t $DOCKER_IMAGE_NAME:$PATCH -t $DOCKER_IMAGE_NAME:$MINOR -t $DOCKER_IMAGE_NAME:$MAJOR .
     - docker push $DOCKER_IMAGE_NAME:latest
     - docker push $DOCKER_IMAGE_NAME:$PATCH
