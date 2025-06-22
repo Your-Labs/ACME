@@ -14,15 +14,16 @@ ROOT=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 # ------------------------------------------------------------------------------
 # Default environment variables
 ACME_DRY_RUN="${ACME_DRY_RUN:-0}"                                                             # Dry run
-ACME_ISSUE_CONFIG="${ACME_ISSUE_CONFIG:-"-"}"                                                  # The issue config
+ACME_RENEW_MODE="${ACME_RENEW_MODE:-"issue"}"                                                 # The renew mode, issue or renew
+ACME_ISSUE_CONFIG="${ACME_ISSUE_CONFIG:-"-"}"                                                 # The issue config
 ACME_ISSUE_ENABLE="${ACME_ISSUE_ENABLE:-true}"                                                # Enable issue
 ACME_DEBUG="${ACME_DEBUG:-false}"                                                             # Enable debug mode
 ACME_ISSUE_FORCE="${ACME_ISSUE_FORCE:-false}"                                                 # Force issue the domain
 ACME_ISSUE_SERVER="${ACME_ISSUE_SERVER:-zerossl}"                                             # The issue server
-ACME_CA_MAIL="${ACME_CA_MAIL:-}"                                                    # The zerossl mail
+ACME_CA_MAIL="${ACME_CA_MAIL:-}"                                                              # The zerossl mail
 ACME_ISSUE_KEY_LENGTH="${ACME_ISSUE_KEY_LENGTH:-"ec-256"}"                                    # The issue key length
 ACME_DNS_PROVIDER="${ACME_DNS_PROVIDER:-"dns_cf"}"                                            # The dns provider
-ACME_ISSUE_WILDCARD="${ACME_ISSUE_WILDCARD:-false}"                                       # Include wildcard
+ACME_ISSUE_WILDCARD="${ACME_ISSUE_WILDCARD:-false}"                                           # Include wildcard
 ACME_ISSUE_POST_HOOK_DIR="${ACME_ISSUE_POST_HOOK_DIR:-""}"                                    # The issue post hook
 ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED="${ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED:-false}"   # Disable the pre-defined post hook
 ACME_ISSUE_PRE_HOOK_DIR="${ACME_ISSUE_PRE_HOOK_DIR:-""}"                                      # The issue pre hook
@@ -46,6 +47,7 @@ fi
 # Print information
 mylog "split" "====Initialize the exec_issue===="
 mylog "info" "ACME_DRY_RUN: $ACME_DRY_RUN"
+mylog "info" "ACME_RENEW_MODE: $ACME_RENEW_MODE"
 mylog "info" "ACME_ISSUE_CONFIG: $ACME_ISSUE_CONFIG"
 mylog "info" "ACME_DEBUG: $ACME_DEBUG"
 mylog "info" "ACME_ISSUE_DOMAINS: $ACME_ISSUE_DOMAINS"
@@ -68,11 +70,8 @@ mylog "split" "------------------------------------------------------------"
 # ==============================================================================
 
 DRY_RUN_ARG=""
-DRY_RUN_NUM_VALUE=$(bool2num $ACME_DRY_RUN)
-# Dry run args
-if [ "$DRY_RUN_NUM_VALUE" = "1" ]; then
+if is_true_code "$ACME_DRY_RUN"; then
     DRY_RUN_ARG="--dry-run"
-
 fi
 
 # Prepare the issue args
@@ -92,7 +91,7 @@ fi
 # set the issue server, default is zerossl
 if [ -z "$ACME_ISSUE_SERVER" ]; then
     mylog "info" "ACME_ISSUE_SERVER is empty, use default value: zerossl"
-    ACME_ISSUE_SERVER="zerossl"    
+    ACME_ISSUE_SERVER="zerossl"
 fi
 ISSUE_ARGS="--server $ACME_ISSUE_SERVER "$ISSUE_ARGS
 
@@ -141,24 +140,35 @@ else
     fi
 fi
 
-cmd=(
-  acme.sh
-  --issue
-  $ISSUE_DOMAIN_ARG
-  $ISSUE_ARGS
-  --pre-hook "$HOOKS_PRE_ARGS"
-  --post-hook "$HOOKS_POST_ARGS"
-  --renew-hook "$HOOKS_RENEW_ARGS"
-)
+if [ "$ACME_RENEW_MODE" = "issue" ]; then
+    cmd=(
+        acme.sh
+        --issue
+        $ISSUE_DOMAIN_ARG
+        $ISSUE_ARGS
+    )
+elif [ "$ACME_RENEW_MODE" = "renew" ]; then
+    cmd=(
+        acme.sh
+        --renew
+        $ISSUE_DOMAIN_ARG
+        $ISSUE_ARGS
+    )
+else
+    mylog "error" "ACME_RENEW_MODE is not issue or renew, exit"
+    exit 1
+fi
 
-message="Issue the domain=($ISSUE_DOMAIN_ARG) with args=($ISSUE_ARGS)"
+message="${ACME_RENEW_MODE} the domain=($ISSUE_DOMAIN_ARG) with args=($ISSUE_ARGS)"
 if is_true_code "$ACME_DRY_RUN"; then
     mylog "info" "[Dry Run] $message: ${cmd[*]}"
 else
-    mylog "info" "acme.sh --issue $ISSUE_DOMAIN_ARG $ISSUE_ARGS"
-    mylog "info" "--pre-hook: \"$HOOKS_PRE_ARGS\""
-    mylog "info" "--post-hook: \"$HOOKS_POST_ARGS\""
-    mylog "info" "--renew-hook: \"$HOOKS_RENEW_ARGS\""
+    mylog "info" "acme.sh --${ACME_RENEW_MODE} $ISSUE_DOMAIN_ARG $ISSUE_ARGS"
+    if [ "$ACME_RENEW_MODE" = "issue" ]; then
+        mylog "info" "--pre-hook: \"$HOOKS_PRE_ARGS\""
+        mylog "info" "--post-hook: \"$HOOKS_POST_ARGS\""
+        mylog "info" "--renew-hook: \"$HOOKS_RENEW_ARGS\""
+    fi
     "${cmd[@]}"
 fi
 mylog "split"

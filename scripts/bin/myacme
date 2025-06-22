@@ -23,6 +23,7 @@ help() {
     echo "Options:"
     echo "  -h, --help                                  Display this help message"
     echo "  --issue, issue                              Issue the domain"
+    echo "  --renew, renew                              Renew the domain"
     echo "  --install-cert, install-cert                Install the certificate"
     echo "  --install-certs-dir, install-certs-dir      Install all certificates in the directory"
 }
@@ -41,6 +42,11 @@ while [[ $# -gt 0 ]]; do
     --issue | issue)
         shift
         source $MYACME_BIN_DIR/issue $@
+        exit 0
+        ;;
+    --renew | renew)
+        shift
+        source $MYACME_BIN_DIR/renew $@
         exit 0
         ;;
     --install-cert | install-cert)
