@@ -14,14 +14,15 @@ DRY_RUN=''
 CONFIG_FILE=''
 RENEW_ALL=0
 FORECE_RENEW=0
-
+DEBUG=0
 # help function
 help() {
     echo "Usage: $0 [OPTIONS]"
     echo "Options:"
     echo "  --dry-run                                  Enable dry run mode"
     echo "  --all                                      Renew all certificates"
-    echo "  --force                                    Force renew all certificates"    
+    echo "  --force                                    Force renew all certificates"
+    echo "  --debug                                    Enable debug mode"
     echo "  --config-file, -c <file>                   Specify the configuration file"
     echo "  -h, --help                                 Display this help message"
 }
@@ -48,6 +49,10 @@ while [[ $# -gt 0 ]]; do
     --config-file | -c)
         CONFIG_FILE=$2
         shift 2
+        ;;
+    --debug)
+        DEBUG=1
+        shift
         ;;
     -h | --help)
         help
@@ -86,6 +91,9 @@ if is_true_code "$RENEW_ALL"; then
     else
         mylog "info" "Renew all certificates without force"
     fi
+    if is_true_code "$DEBUG"; then
+        RUN_ARGS="$RUN_ARGS --debug"
+    fi
     if is_true_code "$DRY_RUN"; then
         mylog "info" "[Dry Run] acme.sh $RUN_ARGS"
     else
@@ -120,6 +128,11 @@ fi
 if is_true_code "$FORECE_RENEW"; then
     mylog "info" "Force renew specific certificates"
     export ACME_ISSUE_FORCE="true"
+fi
+# debug mode
+if is_true_code "$DEBUG"; then
+    mylog "info" "Debug mode is enabled"
+    export ACME_DEBUG="true"
 fi
 source $MYACME_BIN_EXEC_ISSUE || true
 mylog "info" "Finished renewing specific certificates"
