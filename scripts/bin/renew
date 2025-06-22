@@ -1,0 +1,129 @@
+#!/bin/bash
+# ---------------------------------------------------------------
+# Pre Configuration
+ROOT=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+SOURCE_SH="$ROOT/source.sh"
+[[ -f "$SOURCE_SH" ]] && source "$SOURCE_SH"
+ROOT=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+# ------------------------------------------------------------------------------
+# extract the default environment variables from the environment
+env2default
+# ==============================================================================
+# defauly values
+DRY_RUN=''
+CONFIG_FILE=''
+RENEW_ALL=0
+FORECE_RENEW=0
+
+# help function
+help() {
+    echo "Usage: $0 [OPTIONS]"
+    echo "Options:"
+    echo "  --dry-run                                  Enable dry run mode"
+    echo "  --all                                      Renew all certificates"
+    echo "  --force                                    Force renew all certificates"    
+    echo "  --config-file, -c <file>                   Specify the configuration file"
+    echo "  -h, --help                                 Display this help message"
+}
+
+if [[ $# -eq 0 ]]; then
+    mylog "warn" "No arguments provided, using environment variables"
+fi
+
+# Parse command-line arguments
+while [[ $# -gt 0 ]]; do
+    case $1 in
+    --dry-run)
+        DRY_RUN=1
+        shift
+        ;;
+    --all)
+        RENEW_ALL=1
+        shift
+        ;;
+    --force)
+        FORECE_RENEW=1
+        shift
+        ;;
+    --config-file | -c)
+        CONFIG_FILE=$2
+        shift 2
+        ;;
+    -h | --help)
+        help
+        exit 0
+        ;;
+    *)
+        mylog "error" "Unknown option: $1"
+        help
+        exit 1
+        ;;
+    esac
+done
+# ---------------------------------------------------------------
+# Check if MYACME_BIN_EXEC_ISSUE is a valid file
+if [ ! -f "$MYACME_BIN_EXEC_ISSUE" ]; then
+    mylog "error" "MYACME_BIN_EXEC_ISSUE is not a valid file: $MYACME_BIN_EXEC_ISSUE"
+    exit 1
+fi
+# ---------------------------------------------------------------
+# infomation
+mylog "split" "====== Initial Configuration for install cert ======"
+mylog "info" "Dry Run: $DRY_RUN"
+mylog "info" "Config file: $CONFIG_FILE"
+mylog "info" "MYACME_BIN_EXEC_ISSUE: $MYACME_BIN_EXEC_ISSUE"
+mylog "info" "RENEW_ALL: $RENEW_ALL"
+mylog "info" "FORECE_RENEW: $FORECE_RENEW"
+mylog "split" "----------------------------------------------------"
+# ------------------------------------------------------------------------------
+
+if is_true_code "$RENEW_ALL"; then
+    mylog "info" "Renew all certificates"
+    RUN_ARGS="--renew-all"
+    if is_true_code "$FORECE_RENEW"; then
+        mylog "info" "Force renew all certificates"
+        RUN_ARGS="$RUN_ARGS --force"
+    else
+        mylog "info" "Renew all certificates without force"
+    fi
+    if is_true_code "$DRY_RUN"; then
+        mylog "info" "[Dry Run] acme.sh $RUN_ARGS"
+    else
+        mylog "info" "acme.sh $RUN_ARGS"
+        acme.sh $RUN_ARGS
+        mylog "infp" "Finished renewing all certificates"
+        mylog "split" "----------------------------------------------------"
+    fi
+    exit 0
+fi
+mylog "info" "Renew specific certificates"
+
+# source the default environment variables
+default2env
+# source the config file if it exists
+export ACME_ISSUE_CONFIG="$CONFIG_FILE"
+if [ -n "$ACME_ISSUE_CONFIG" ] || [ "$ACME_ISSUE_CONFIG" != "-" ]; then
+    if [ -f "$ACME_ISSUE_CONFIG" ]; then
+        source "$ACME_ISSUE_CONFIG"
+    else
+        mylog "warn" "Config file $ACME_ISSUE_CONFIG does not exist. Ignoring the file."
+    fi
+fi
+# set the mode to renew
+export ACME_RENEW_MODE="renew"
+# add dry run option
+if is_true_code "$DRY_RUN"; then
+    # if DRY_RUN is enabled, set ACME_DRY_RUN to true
+    export ACME_DRY_RUN="true"
+fi
+# add force renew option
+if is_true_code "$FORECE_RENEW"; then
+    mylog "info" "Force renew specific certificates"
+    export ACME_ISSUE_FORCE="true"
+fi
+source $MYACME_BIN_EXEC_ISSUE || true
+mylog "info" "Finished renewing specific certificates"
+mylog "split" "----------------------------------------------------"
+
+# resume the default environment variables
+default2env
