@@ -65,7 +65,7 @@ run_dir() {
 
     # Get all scripts with `.sh` extension
     local all_scripts
-    all_scripts=$(find "$scripts_dir" -maxdepth 1 -name "[0-9]*.sh" -type f | sort)
+    all_scripts=$(find "$scripts_dir" -maxdepth 1 -name "[0-9]*.sh" \( -type f -o -type l \) | sort)
     local script_count
     if [ -z "$all_scripts" ]; then
         mylog "warn" "No scripts found in $scripts_dir. Skipping execution..."
