@@ -6,7 +6,7 @@ SOURCE_SH="$ROOT/source.sh"
 [[ -f "$SOURCE_SH" ]] && source "$SOURCE_SH"
 ROOT=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 # ---------------------------------------------------------------
-ACME_CERTS_PREMISSIONS=${ACME_CERTS_PREMISSIONS:-}
+ACME_CERTS_PERMISSIONS=${ACME_CERTS_PERMISSIONS:-}
 ACME_CERTS_UID=${ACME_CERTS_UID:-}
 ACME_CERTS_GID=${ACME_CERTS_GID:-}
 ACME_DRY_RUN=${ACME_DRY_RUN:-0}

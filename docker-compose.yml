@@ -23,10 +23,10 @@ services:
       # hooks
       # post
       ACME_ISSUE_POST_HOOK_DIR:
-      ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED: false
+      ACME_ISSUE_POST_HOOK_DISABLE_PRE_DEFINED: false
       # pre
       ACME_ISSUE_PRE_HOOK_DIR:
-      ACME_ISSUE_PRE_HOOK_DIABLE_PRE_DEFINED: false
+      ACME_ISSUE_PRE_HOOK_DISABLE_PRE_DEFINED: false
       # renew
       ACME_RENEW_HOOK_DIR:
       ACME_RENEW_HOOK_DIABLE_PRE_DEFINED: false
@@ -36,7 +36,7 @@ services:
       # CERTS permission
       ACME_CERTS_UID: 0
       ACME_CERTS_GID: 1000
-      ACME_CERTS_PREMISSIONS: 640 
+      ACME_CERTS_PERMISSIONS: 640 
       # DNS config
       CF_Account_ID_FILE: /run/secrets/CF_Account_ID
       # CF_Token_FILE: /run/secrets/CF_Token

@@ -25,11 +25,11 @@ ACME_ISSUE_KEY_LENGTH="${ACME_ISSUE_KEY_LENGTH:-"ec-256"}"                      
 ACME_DNS_PROVIDER="${ACME_DNS_PROVIDER:-"dns_cf"}"                                            # The dns provider
 ACME_ISSUE_WILDCARD="${ACME_ISSUE_WILDCARD:-false}"                                           # Include wildcard
 ACME_ISSUE_POST_HOOK_DIR="${ACME_ISSUE_POST_HOOK_DIR:-""}"                                    # The issue post hook
-ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED="${ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED:-false}"   # Disable the pre-defined post hook
+ACME_ISSUE_POST_HOOK_DISABLE_PRE_DEFINED="${ACME_ISSUE_POST_HOOK_DISABLE_PRE_DEFINED:-false}"   # Disable the pre-defined post hook
 ACME_ISSUE_PRE_HOOK_DIR="${ACME_ISSUE_PRE_HOOK_DIR:-""}"                                      # The issue pre hook
-ACME_ISSUE_PRE_HOOK_DIABLE_PRE_DEFINED="${ACME_ISSUE_PRE_HOOK_DIABLE_PRE_DEFINED:-false}"     # Disable the pre-defined pre hook
+ACME_ISSUE_PRE_HOOK_DISABLE_PRE_DEFINED="${ACME_ISSUE_PRE_HOOK_DISABLE_PRE_DEFINED:-false}"     # Disable the pre-defined pre hook
 ACME_ISSUE_RENEW_HOOK_DIR="${ACME_ISSUE_RENEW_HOOK_DIR:-""}"                                  # The issue renew hook
-ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED="${ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED:-false}" # Disable the pre-defined renew hook
+ACME_ISSUE_RENEW_HOOK_DISABLE_PRE_DEFINED="${ACME_ISSUE_RENEW_HOOK_DISABLE_PRE_DEFINED:-false}" # Disable the pre-defined renew hook
 # ==============================================================================
 
 # If the ACME_ISSUE_ENABLE is not true, exit
@@ -61,11 +61,11 @@ mylog "info" "ACME_CA_MAIL: $ACME_CA_MAIL"
 mylog "info" "ACME_DNS_PROVIDER: $ACME_DNS_PROVIDER"
 mylog "info" "ACME_ISSUE_WILDCARD: $ACME_ISSUE_WILDCARD"
 mylog "info" "ACME_ISSUE_PRE_HOOK_DIR: $ACME_ISSUE_PRE_HOOK_DIR"
-mylog "info" "ACME_ISSUE_PRE_HOOK_DIABLE_PRE_DEFINED: $ACME_ISSUE_PRE_HOOK_DIABLE_PRE_DEFINED"
+mylog "info" "ACME_ISSUE_PRE_HOOK_DISABLE_PRE_DEFINED: $ACME_ISSUE_PRE_HOOK_DISABLE_PRE_DEFINED"
 mylog "info" "ACME_ISSUE_POST_HOOK_DIR: $ACME_ISSUE_POST_HOOK_DIR"
-mylog "info" "ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED: $ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED"
+mylog "info" "ACME_ISSUE_POST_HOOK_DISABLE_PRE_DEFINED: $ACME_ISSUE_POST_HOOK_DISABLE_PRE_DEFINED"
 mylog "info" "ACME_ISSUE_RENEW_HOOK_DIR: $ACME_ISSUE_RENEW_HOOK_DIR"
-mylog "info" "ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED: $ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED"
+mylog "info" "ACME_ISSUE_RENEW_HOOK_DISABLE_PRE_DEFINED: $ACME_ISSUE_RENEW_HOOK_DISABLE_PRE_DEFINED"
 mylog "split" "------------------------------------------------------------"
 # ==============================================================================
 

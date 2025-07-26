@@ -29,7 +29,7 @@ export CF_Token=
 export CF_Zone_ID=
 # ---------------------------------------------------------------
 # Permissions
-export ACME_CERTS_PREMISSIONS=
+export ACME_CERTS_PERMISSIONS=
 export ACME_CERTS_UID=
 export ACME_CERTS_GID=
 # ---------------------------------------------------------------
@@ -41,13 +41,13 @@ export ACME_INSTALL_CERT_UNIT_NAME=false
 # hooks
 # pre-issue hook
 export ACME_ISSUE_POST_HOOK_DIR=
-export ACME_ISSUE_POST_HOOK_DIABLE_PRE_DEFINED=false
+export ACME_ISSUE_POST_HOOK_DISABLE_PRE_DEFINED=false
 # post-issue hook
 export ACME_ISSUE_PRE_HOOK_DIR=
-export ACME_ISSUE_PRE_HOOK_DIABLE_PRE_DEFINED=false
+export ACME_ISSUE_PRE_HOOK_DISABLE_PRE_DEFINED=false
 # renew hook
 export ACME_ISSUE_RENEW_HOOK_DIR=
-export ACME_ISSUE_RENEW_HOOK_DIABLE_PRE_DEFINED=false
+export ACME_ISSUE_RENEW_HOOK_DISABLE_PRE_DEFINED=false
 # ---------------------------------------------------------------
 # action to container
 export ACME_CONTAINER_RESTART= #which container_id to restart, use comma to separate multiple container_id

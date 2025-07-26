@@ -46,7 +46,7 @@ services:
       ACME_INSTALL_CERT_UNIT_NAME: true
       ACME_CERTS_UID: 0
       ACME_CERTS_GID: 1000
-      ACME_CERTS_PREMISSIONS: 640
+      ACME_CERTS_PERMISSIONS: 640
       CF_Account_ID_FILE: /secrets/cloudflare_account_id
       CF_Token_FILE: /secrets/cloudflare_token
       CF_Zone_ID_FILE: /secrets/cloudflare_zone_id
@@ -88,7 +88,7 @@ ACME_CA_MAIL="admin@example.com"
 | `ACME_INSTALL_CERT_UNIT_NAME` | Boolean to specify whether to install certificates with standard names (e.g., `fullchain.pem`, `key.pem`). | `false`           | No           | `true`                           |
 | `ACME_CERTS_UID`              | UID for setting certificate file ownership.                                                                | `0` (root)        | No           | `1001`                           |
 | `ACME_CERTS_GID`              | GID for setting certificate file group ownership.                                                          |                   | No           | `1000`                           |
-| `ACME_CERTS_PREMISSIONS`      | File permissions for certificate files (e.g., `640`).                                                      |                   | No           | `640`                            |
+| `ACME_CERTS_PERMISSIONS`      | File permissions for certificate files (e.g., `640`).                                                      |                   | No           | `640`                            |
 | `CF_Account_ID_FILE`          | File path to the Cloudflare account ID secret. If the file does not exist, falls back to environment.      |                   | No           | `/secrets/cloudflare_account_id` |
 | `CF_Token_FILE`               | File path to the Cloudflare API token secret. If the file does not exist, falls back to environment.       |                   | Yes (if DNS) | `/secrets/cloudflare_token`      |
 | `CF_Zone_ID_FILE`             | File path to the Cloudflare zone ID secret. If the file does not exist, falls back to environment.         |                   | Yes (if DNS) | `/secrets/cloudflare_zone_id`    |
