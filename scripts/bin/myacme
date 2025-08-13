@@ -11,8 +11,8 @@ fi
 ROOT=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 # ---------------------------------------------------------------
 # default variable
-MYACME_PROJECT_DIR=${MYACME_PROJECT_DIR:-"/myacme"}
-MYACME_BIN_DIR=${MYACME_BIN_DIR:-"$MYACME_PROJECT_DIR/bin"}
+: "${MYACME_PROJECT_DIR:=/myacme}"
+: "${MYACME_BIN_DIR:=$MYACME_PROJECT_DIR/bin}"
 # ---------------------------------------------------------------
 # Function Definitions
 # ---------------------------------------------------------------
