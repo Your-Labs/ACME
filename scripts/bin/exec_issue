@@ -146,6 +146,9 @@ if [ "$ACME_RENEW_MODE" = "issue" ]; then
         --issue
         $ISSUE_DOMAIN_ARG
         $ISSUE_ARGS
+        --pre-hook "$HOOKS_PRE_ARGS"
+        --post-hook "$HOOKS_POST_ARGS"
+        --renew-hook "$HOOKS_RENEW_ARGS"
     )
 elif [ "$ACME_RENEW_MODE" = "renew" ]; then
     cmd=(
