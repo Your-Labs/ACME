@@ -31,8 +31,8 @@ declare -A default_values=(
     [ACME_ISSUE_PRE_HOOK_DISABLE_PRE_DEFINED]="false"
     [ACME_ISSUE_RENEW_HOOK_DIR]=""
     [ACME_ISSUE_RENEW_HOOK_DISABLE_PRE_DEFINED]="false"
-    # [ACME_CONTAINER_RESTART]=""
-    # [ACME_CONTAINER_NGINX_RELOAD]=""
+    [ACME_CONTAINER_RESTART]=""
+    [ACME_CONTAINER_NGINX_RELOAD]=""
 )
 
 # Verbose logger, prints only when __DEFAULT_ENV_VERBOSE=true
