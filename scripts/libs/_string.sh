@@ -103,12 +103,17 @@ bool2num() {
     esac
 }
 
-# Convert a boolean-like string to shell exit code logic
-# Returns 0 (success) for true-like values, 1 otherwise
 is_true_code() {
     local bool="${1:-false}"
-    case "${bool,,}" in
-        true | yes | on | 1) return 0 ;;
+
+    # trim leading/trailing whitespace
+    bool="$(echo "$bool" | xargs)"
+
+    # normalize to lowercase (portable across shells)
+    bool="$(printf '%s' "$bool" | tr '[:upper:]' '[:lower:]')"
+
+    case "$bool" in
+        true | yes | on | enabled | 1) return 0 ;;
         *) return 1 ;;
     esac
 }

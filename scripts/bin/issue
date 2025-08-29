@@ -75,6 +75,10 @@ if [ $NUM -eq 0 ]; then
     mylog "info" "No scripts found in $CONFIG_DIR"
     mylog "info" "Executing $MYACME_BIN_EXEC_ISSUE directly"
     export ACME_ISSUE_CONFIG="" # set it to empty, because no config file
+    if is_true_code "$DRY_RUN"; then
+        # if DRY_RUN is enabled, set ACME_DRY_RUN to true
+        export ACME_DRY_RUN="true"
+    fi
     source $MYACME_BIN_EXEC_ISSUE || true
 else
     mylog "info" "Finished $NUM scripts in $CONFIG_DIR"
